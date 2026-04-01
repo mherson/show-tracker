@@ -1,0 +1,47 @@
+{
+  "shows": [
+    {
+      "name": "Your Friends & Neighbors",
+      "service": "Apple TV+",
+      "season": 2,
+      "episode": 1,
+      "status": "airing",
+      "watched": false,
+      "hasNew": false,
+      "newEpInfo": "",
+      "episodes": [
+        {"num":1,"title":"We're Here Until We're Not","aired":"Apr 3, 2026","duration":"TBA"},
+        {"num":2,"title":"Lady Bits","aired":"Apr 10, 2026","duration":"TBA"},
+        {"num":3,"title":"We Were Never Supposed to Get This Old","aired":"Apr 17, 2026","duration":"TBA"},
+        {"num":4,"title":"The Bread of Affliction","aired":"Apr 24, 2026","duration":"TBA"},
+        {"num":5,"title":"Halfway to Invisible","aired":"May 1, 2026","duration":"TBA"},
+        {"num":6,"title":"For Everything Else, There Was Bowling","aired":"May 8, 2026","duration":"TBA"},
+        {"num":7,"title":"Out East","aired":"May 15, 2026","duration":"TBA"},
+        {"num":8,"title":"I Feel Lost Without Me","aired":"May 22, 2026","duration":"TBA"},
+        {"num":9,"title":"Propaganda from the Cowardly","aired":"May 29, 2026","duration":"TBA"},
+        {"num":10,"title":"The Night of the Hunter","aired":"Jun 5, 2026","duration":"TBA"}
+      ]
+    },
+    {
+      "name": "DTF St. Louis",
+      "service": "Max",
+      "season": 1,
+      "episode": null,
+      "status": "airing",
+      "watched": false,
+      "hasNew": false,
+      "newEpInfo": "",
+      "episodes": [
+        {"num":1,"title":"Cornhole","aired":"Mar 1, 2026","duration":"60 min"},
+        {"num":2,"title":"Snag It","aired":"Mar 8, 2026","duration":"60 min"},
+        {"num":3,"title":"The Go Getter","aired":"Mar 15, 2026","duration":"60 min"},
+        {"num":4,"title":"Missouri Mutual Life & Health Insurance Company","aired":"Mar 22, 2026","duration":"60 min"},
+        {"num":5,"title":"Amphezyne","aired":"Mar 29, 2026","duration":"60 min"},
+        {"num":6,"title":"The Denny's Plan","aired":"Apr 5, 2026","duration":"60 min"},
+        {"num":7,"title":"The Sunshine, In","aired":"Apr 12, 2026","duration":"60 min"}
+      ]
+    }
+  ],
+  "lastScan": null,
+  "lastNotified": null
+}

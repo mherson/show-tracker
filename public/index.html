@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Show Tracker</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg2: #f5f5f2; --bg3: #eeecea;
+    --text: #1a1a18; --text2: #6b6b66; --text3: #9b9b96;
+    --border: rgba(0,0,0,0.11); --border2: rgba(0,0,0,0.18);
+    --green-bg: #E1F5EE; --green: #0F6E56; --green-mid: #1D9E75;
+    --amber-bg: #FAEEDA; --amber: #633806; --amber-mid: #EF9F27;
+    --blue-bg: #E6F1FB; --blue: #185FA5;
+    --red-bg: #FCEBEB; --red: #A32D2D;
+    --purple-bg: #EEEDFE; --purple: #3C3489;
+    --r: 12px; --r-sm: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1c1a;--bg2:#252523;--bg3:#2e2e2c;--text:#e8e6e0;--text2:#9b9b96;--text3:#6b6b66;--border:rgba(255,255,255,0.09);--border2:rgba(255,255,255,0.18); }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; padding: 1.5rem 1rem 4rem; }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .sub { font-size: 14px; color: var(--text2); margin-bottom: 1.5rem; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(100px,1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .stat { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--r-sm); padding: 12px 16px; }
+  .stat-l { font-size: 12px; color: var(--text2); }
+  .stat-v { font-size: 22px; font-weight: 600; }
+  .scan-bar { background: var(--bg2); border-radius: var(--r); padding: 14px 18px; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .scan-info { font-size: 13px; color: var(--text2); }
+  .scan-info strong { color: var(--text); }
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .tab { padding: 8px 16px; font-size: 14px; cursor: pointer; border: none; background: none; color: var(--text2); border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; white-space: nowrap; }
+  .tab.active { color: var(--text); border-bottom-color: var(--text); font-weight: 600; }
+  .tab:hover:not(.active) { color: var(--text); }
+  .shows-grid { display: flex; flex-direction: column; gap: 10px; }
+  .show-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--r); overflow: hidden; }
+  .show-card.has-new { border-left: 3px solid var(--green-mid); }
+  .card-hd { padding: 14px 18px; display: flex; align-items: center; gap: 14px; }
+  .svc-icon { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .show-info { flex: 1; min-width: 0; }
+  .show-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .show-meta { font-size: 12px; color: var(--text2); margin-top: 3px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .bdg { display: inline-flex; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .bdg-green { background: var(--green-bg); color: var(--green); }
+  .show-acts { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+  .icon-btn { width: 30px; height: 30px; border: 0.5px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: none; font-size: 14px; font-family: inherit; color: var(--text); }
+  .icon-btn:hover { background: var(--bg2); }
+  .icon-btn.on { background: var(--green-bg); border-color: var(--green-mid); }
+  .sml { font-size: 11px; color: var(--text2); border: 0.5px solid var(--border); border-radius: 20px; padding: 3px 10px; background: none; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .sml:hover { background: var(--bg2); }
+  .ep-panel { border-top: 0.5px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { padding: 8px 12px; text-align: left; font-weight: 600; font-size: 11px; color: var(--text2); border-bottom: 0.5px solid var(--border); background: var(--bg2); }
+  td { padding: 9px 12px; border-bottom: 0.5px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg2); }
+  .dim { color: var(--text2) !important; font-style: italic; font-weight: 400 !important; }
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--r); padding: 18px 20px; margin-bottom: 12px; }
+  .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .card > p { font-size: 13px; color: var(--text2); margin-bottom: 14px; line-height: 1.6; }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .field label { font-size: 12px; color: var(--text2); }
+  input, select, textarea { width: 100%; padding: 8px 10px; border: 0.5px solid var(--border2); border-radius: var(--r-sm); background: var(--bg); color: var(--text); font-family: inherit; font-size: 14px; outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(24,95,165,0.12); }
+  button { padding: 8px 16px; border: 0.5px solid var(--border2); border-radius: var(--r-sm); background: var(--bg); color: var(--text); font-family: inherit; font-size: 14px; cursor: pointer; }
+  button:hover { background: var(--bg2); }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .res { font-size: 13px; padding: 8px 12px; border-radius: var(--r-sm); margin-top: 10px; }
+  .res.ok { background: var(--green-bg); color: var(--green); }
+  .res.err { background: var(--red-bg); color: var(--red); }
+  .res.info { background: var(--blue-bg); color: var(--blue); }
+  .sdot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .sdot.g { background: var(--green-mid); }
+  .sdot.gr { background: var(--border2); }
+  .tw-st { font-size: 13px; color: var(--text2); display: flex; align-items: center; }
+  .date-bar { display: flex; align-items: center; gap: 12px; border-radius: var(--r); padding: 12px 16px; margin-bottom: 14px; flex-wrap: wrap; border: 0.5px solid; }
+  .date-bar.test { background: var(--amber-bg); border-color: var(--amber-mid); }
+  .date-bar.real { background: var(--green-bg); border-color: var(--green-mid); }
+  .date-bar label { font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .date-bar.test label { color: var(--amber); }
+  .date-bar.real label { color: var(--green); }
+  .date-bar input[type="date"] { width: auto; flex: 1; max-width: 180px; }
+  .dtag { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 700; color: #fff; }
+  .date-bar.test .dtag { background: var(--amber-mid); }
+  .date-bar.real .dtag { background: var(--green-mid); }
+  .sms-pre { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--r-sm); padding: 12px 16px; font-size: 13px; font-family: monospace; white-space: pre-wrap; line-height: 1.7; margin: 8px 0 14px; }
+  .sch-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); font-size: 13px; flex-wrap: wrap; }
+  .sch-row:last-child { border-bottom: none; }
+  .sch-row.hi { background: var(--bg2); margin: 0 -4px; padding: 10px 4px; border-radius: 6px; }
+  .empty { text-align: center; padding: 3rem 1rem; color: var(--text2); font-size: 14px; }
+  .filter-row { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .chip { padding: 5px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; border: 0.5px solid var(--border); background: none; color: var(--text2); font-family: inherit; }
+  .chip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .add-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .add-row input, .add-row select { flex: 1; min-width: 140px; }
+  .cnt { background: var(--purple-bg); color: var(--purple); padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; margin-left: 6px; }
+  .loading { text-align: center; padding: 2rem; color: var(--text2); font-size: 14px; }
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--border2); border-top-color: var(--text2); border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .env-box { background: var(--bg2); border-radius: var(--r-sm); padding: 12px 16px; font-size: 12px; font-family: monospace; color: var(--text2); line-height: 2; margin: 8px 0; border: 0.5px solid var(--border); }
+  .env-box span { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>My show tracker</h1>
+  <p class="sub">Track your favorite shows — texts sent automatically every morning at 8 AM</p>
+
+  <div class="stats" id="statsRow"></div>
+  <div class="scan-bar">
+    <div class="scan-info" id="scanInfo"><strong>Loading...</strong></div>
+    <div class="btn-row">
+      <button onclick="checkHealth()">Check status</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('all',this)">All shows</button>
+    <button class="tab" onclick="setTab('new',this)">New episodes</button>
+    <button class="tab" onclick="setTab('watched',this)">Watched</button>
+    <button class="tab" onclick="setTab('add',this)">+ Add show</button>
+    <button class="tab" onclick="setTab('notify',this)">Notifications</button>
+  </div>
+
+  <div id="view-all"><div class="filter-row" id="filterRow"></div><div class="shows-grid" id="showsList"></div></div>
+  <div id="view-new" style="display:none"><div class="shows-grid" id="newList"></div></div>
+  <div id="view-watched" style="display:none"><div class="shows-grid" id="watchedList"></div></div>
+
+  <div id="view-add" style="display:none">
+    <div class="card">
+      <h3>Add a show</h3>
+      <p>Enter the show details. Season and latest episode number are optional.</p>
+      <div class="add-row">
+        <input type="text" id="addName" placeholder="Show name (e.g. Severance)" onkeydown="if(event.key==='Enter')addShow()" />
+        <select id="addService">
+          <option value="">Select service...</option>
+          <option>Netflix</option><option>Hulu</option><option>Paramount+</option>
+          <option>Max</option><option>YouTube</option><option>Disney+</option>
+          <option>Apple TV+</option><option>Peacock</option><option>Amazon Prime</option>
+        </select>
+      </div>
+      <div class="add-row">
+        <input type="number" id="addSeason" placeholder="Season #" min="1" style="max-width:120px" />
+        <input type="number" id="addEp" placeholder="Latest ep #" min="1" style="max-width:140px" />
+      </div>
+      <button onclick="addShow()">Add show</button>
+      <div id="addRes"></div>
+    </div>
+
+    <div class="card">
+      <h3>Add episode list to a show</h3>
+      <p>Select a show then paste the episode data from Claude below (TVTRACKER_EP_RESULT format).</p>
+      <div class="field" style="margin-bottom:12px">
+        <label>Show</label>
+        <select id="epShowSelect"></select>
+      </div>
+      <div class="field">
+        <label>Paste Claude's episode reply</label>
+        <textarea id="epPaste" rows="4" placeholder="Paste TVTRACKER_EP_RESULT: {...} here"></textarea>
+      </div>
+      <button onclick="loadEpisodes()">Load episodes</button>
+      <div id="epRes"></div>
+    </div>
+  </div>
+
+  <div id="view-notify" style="display:none">
+    <div class="date-bar test" id="dateBar">
+      <span class="dtag" id="dTag">TEST DATE</span>
+      <label>Simulating:</label>
+      <input type="date" id="testDate" onchange="onDateChange()" />
+      <button class="sml" onclick="useToday()">Use today</button>
+      <span style="font-size:12px;color:var(--amber)" id="dHint">Episodes on this date will be texted.</span>
+    </div>
+
+    <div class="card">
+      <h3>Server status</h3>
+      <p>Your Twilio credentials live as environment variables on Railway — never in the UI.</p>
+      <div id="healthInfo" class="env-box">Loading...</div>
+      <button onclick="checkHealth()" style="margin-top:8px">Refresh status</button>
+    </div>
+
+    <div class="card">
+      <h3>Test connection</h3>
+      <p>Send a test SMS to confirm Twilio is working.</p>
+      <button onclick="sendTest()">Send test message</button>
+      <div id="testRes"></div>
+    </div>
+
+    <div class="card">
+      <h3>Check &amp; notify <span class="cnt" id="todayCnt">0 today</span></h3>
+      <p id="checkDesc">Episodes airing on the selected date.</p>
+      <div id="todayList" style="margin-bottom:14px"></div>
+      <div style="margin-bottom:14px">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Message preview</div>
+        <div class="sms-pre" id="smsPre">No episodes on this date.</div>
+      </div>
+      <button onclick="runNotify()">Send texts for this date</button>
+      <div id="notifyRes"></div>
+    </div>
+
+    <div class="card">
+      <h3>Full episode schedule <span class="cnt" id="upCnt">0 upcoming</span></h3>
+      <p>All upcoming episodes. "Send now" fires a text immediately via the server.</p>
+      <div id="schedList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SVC = {
+  'Netflix':{bg:'#FAECE7',c:'#993C1D',e:'🎬'},'Hulu':{bg:'#EAF3DE',c:'#3B6D11',e:'📺'},
+  'Paramount+':{bg:'#E6F1FB',c:'#185FA5',e:'⭐'},'Max':{bg:'#EEEDFE',c:'#3C3489',e:'👁'},
+  'YouTube':{bg:'#FCEBEB',c:'#A32D2D',e:'▶'},'Disney+':{bg:'#E6F1FB',c:'#0C447C',e:'✨'},
+  'Apple TV+':{bg:'#F1EFE8',c:'#444441',e:'🍎'},'Peacock':{bg:'#EEEDFE',c:'#534AB7',e:'🦚'},
+  'Amazon Prime':{bg:'#FAEEDA',c:'#854F0B',e:'📦'}
+};
+
+let shows=[], lastScan=null, lastNotified=null;
+let activeFilter='all', expandedShows=new Set();
+let testDate = new Date('2026-04-03T12:00:00');
+const TODAY = new Date();
+
+async function api(method, path, body) {
+  const opts = { method, headers: {'Content-Type':'application/json'} };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(path, opts);
+  return r.json();
+}
+
+async function loadData() {
+  const d = await api('GET', '/api/data');
+  shows = d.shows || [];
+  lastScan = d.lastScan;
+  lastNotified = d.lastNotified;
+  render();
+  populateShowSelect();
+}
+
+async function checkHealth() {
+  const d = await api('GET', '/api/health');
+  document.getElementById('healthInfo').innerHTML =
+    `Shows tracked: <span>${d.shows}</span>\n` +
+    `Twilio configured: <span>${d.twilioConfigured ? '✅ Yes' : '❌ No — set env vars on Railway'}</span>\n` +
+    `Last notified: <span>${d.lastNotified ? new Date(d.lastNotified).toLocaleString() : 'Never'}</span>\n` +
+    `Timezone: <span>${d.timezone}</span>\n` +
+    `Daily cron: <span>8:00 AM ${d.timezone}</span>`;
+  document.getElementById('scanInfo').innerHTML =
+    `<strong>${d.shows} show${d.shows!==1?'s':''}</strong> tracked &mdash; cron fires daily at 8 AM &mdash; ${d.twilioConfigured?'<span style="color:var(--green)">Twilio ✓</span>':'<span style="color:var(--red)">Twilio not configured</span>'}`;
+}
+
+async function addShow() {
+  const name = document.getElementById('addName').value.trim();
+  const service = document.getElementById('addService').value;
+  const season = parseInt(document.getElementById('addSeason').value)||null;
+  const episode = parseInt(document.getElementById('addEp').value)||null;
+  const r = document.getElementById('addRes');
+  if (!name||!service) { r.innerHTML='<div class="res err">Enter a name and select a service.</div>'; return; }
+  const res = await api('POST','/api/shows/add',{name,service,season,episode,status:'airing'});
+  if (res.ok) {
+    r.innerHTML=`<div class="res ok">Added ${name}!</div>`;
+    document.getElementById('addName').value='';
+    document.getElementById('addSeason').value='';
+    document.getElementById('addEp').value='';
+    await loadData();
+  } else {
+    r.innerHTML=`<div class="res err">${res.error}</div>`;
+  }
+  setTimeout(()=>r.innerHTML='',4000);
+}
+
+async function removeShow(i) {
+  if (!confirm(`Remove "${shows[i].name}"?`)) return;
+  await api('DELETE',`/api/shows/${i}`);
+  await loadData();
+}
+
+async function toggleWatched(i) {
+  const s = shows[i];
+  await api('PUT',`/api/shows/${i}`,{watched:!s.watched, hasNew: s.hasNew && s.watched ? true : false});
+  await loadData();
+}
+
+function toggleEp(i) {
+  if (expandedShows.has(i)) expandedShows.delete(i); else expandedShows.add(i);
+  render();
+}
+
+function populateShowSelect() {
+  const sel = document.getElementById('epShowSelect');
+  sel.innerHTML = shows.map((s,i)=>`<option value="${i}">${s.name} (${s.service})</option>`).join('');
+}
+
+async function loadEpisodes() {
+  const text = document.getElementById('epPaste').value;
+  const r = document.getElementById('epRes');
+  const m = text.match(/TVTRACKER_EP_RESULT:\s*(\{.+\})/s);
+  if (!m) { r.innerHTML='<div class="res err">No TVTRACKER_EP_RESULT found in pasted text.</div>'; return; }
+  try {
+    const payload = JSON.parse(m[1]);
+    const i = parseInt(document.getElementById('epShowSelect').value);
+    await api('PUT',`/api/shows/${i}/episodes`,{episodes: payload.episodes||[]});
+    r.innerHTML=`<div class="res ok">Loaded ${(payload.episodes||[]).length} episodes for ${shows[i].name}!</div>`;
+    document.getElementById('epPaste').value='';
+    await loadData();
+    if (document.getElementById('view-notify').style.display!=='none') renderNotify();
+  } catch(e) {
+    r.innerHTML=`<div class="res err">Parse error: ${e.message}</div>`;
+  }
+}
+
+async function sendTest() {
+  const r = document.getElementById('testRes');
+  r.innerHTML='<div class="res info"><span class="spinner"></span>Sending...</div>';
+  const res = await api('POST','/api/test-sms');
+  r.innerHTML = res.ok ? '<div class="res ok">Sent! Check your phone.</div>' : `<div class="res err">Failed: ${res.error}</div>`;
+}
+
+function fmtDate(d) { return d.toISOString().split('T')[0]; }
+function sameDay(a,b) { return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate(); }
+
+function onDateChange() {
+  const v = document.getElementById('testDate').value;
+  if (!v) return;
+  testDate = new Date(v+'T12:00:00');
+  updateDateBar(); renderNotify();
+}
+function useToday() {
+  testDate = new Date();
+  document.getElementById('testDate').value = fmtDate(testDate);
+  updateDateBar(); renderNotify();
+}
+function updateDateBar() {
+  const real = sameDay(testDate, new Date());
+  const bar = document.getElementById('dateBar');
+  bar.className = 'date-bar '+(real?'real':'test');
+  document.getElementById('dTag').textContent = real?'TODAY':'TEST DATE';
+  const h = document.getElementById('dHint');
+  h.textContent = real?'Using real today.':'Simulating this date.';
+  h.style.color = real?'var(--green)':'var(--amber)';
+}
+
+async function runNotify() {
+  const r = document.getElementById('notifyRes');
+  r.innerHTML='<div class="res info"><span class="spinner"></span>Sending via server...</div>';
+  const res = await api('POST','/api/notify',{date: fmtDate(testDate)});
+  if (res.ok) {
+    const sent = res.results.filter(r=>r.status==='sent').length;
+    const failed = res.results.filter(r=>r.status==='failed').length;
+    r.innerHTML = failed===0
+      ? `<div class="res ok">Sent ${sent} text${sent!==1?'s':''}! Check your phone.</div>`
+      : `<div class="res err">${sent} sent, ${failed} failed: ${res.results.find(r=>r.status==='failed')?.error}</div>`;
+  } else {
+    r.innerHTML=`<div class="res err">Error: ${res.error}</div>`;
+  }
+}
+
+async function sendSingleNow(i, epNum) {
+  const r = document.getElementById('notifyRes');
+  r.innerHTML='<div class="res info"><span class="spinner"></span>Sending...</div>';
+  const show = shows[i];
+  const ep = show.episodes?.find(e=>e.num===epNum);
+  if (!ep) return;
+  const epDate = fmtDate(new Date(ep.aired));
+  const res = await api('POST','/api/notify',{date: epDate});
+  r.innerHTML = res.ok&&res.results.find(r=>r.status==='sent')
+    ? '<div class="res ok">Sent! Check your phone.</div>'
+    : `<div class="res err">Failed: ${res.results?.[0]?.error||res.error}</div>`;
+}
+
+function getEpsForDate(d) {
+  const out=[];
+  shows.forEach(show=>{
+    if(!show.episodes)return;
+    show.episodes.forEach(ep=>{
+      if(!ep.aired||ep.aired==='TBA')return;
+      try{if(sameDay(new Date(ep.aired),d))out.push({show,ep});}catch(e){}
+    });
+  });
+  return out;
+}
+function getAllUpcoming() {
+  const now=new Date(), out=[];
+  shows.forEach(show=>{
+    if(!show.episodes)return;
+    show.episodes.forEach(ep=>{
+      if(!ep.aired||ep.aired==='TBA')return;
+      try{const d=new Date(ep.aired);if(d>=now)out.push({show,ep,date:d});}catch(e){}
+    });
+  });
+  return out.sort((a,b)=>a.date-b.date);
+}
+
+function buildSms(show,ep) {
+  const e=(SVC[show.service]||{e:'📺'}).e;
+  return `${e} New episode today!\n\n${show.name} — S${show.season}E${ep.num} "${ep.title}"\n${show.service} · ${ep.aired}`;
+}
+
+function renderNotify() {
+  const eps=getEpsForDate(testDate), upcoming=getAllUpcoming();
+  document.getElementById('todayCnt').textContent=`${eps.length} on this date`;
+  document.getElementById('upCnt').textContent=`${upcoming.length} upcoming`;
+  document.getElementById('checkDesc').textContent=`Episodes airing on ${testDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}.`;
+
+  const tl=document.getElementById('todayList');
+  if (!eps.length) {
+    tl.innerHTML='<div style="font-size:13px;color:var(--text2);padding:6px 0;">No episodes on this date. Try Apr 3, Apr 5, Apr 10, Apr 12...</div>';
+    document.getElementById('smsPre').textContent='No episodes on this date.';
+  } else {
+    tl.innerHTML=eps.map(({show,ep})=>`<div class="sch-row"><strong>${(SVC[show.service]||{e:'📺'}).e} ${show.name}</strong><span style="color:var(--text2)">S${show.season}E${ep.num} — ${ep.title}</span><span style="color:var(--text2);white-space:nowrap">${ep.aired}</span></div>`).join('');
+    document.getElementById('smsPre').textContent=buildSms(eps[0].show,eps[0].ep)+(eps.length>1?`\n\n(+${eps.length-1} more will be sent)`:'');
+  }
+
+  const sl=document.getElementById('schedList');
+  if (!upcoming.length){sl.innerHTML='<div style="font-size:13px;color:var(--text2);padding:8px 0;">No upcoming episodes. Load episode lists for your shows via the "+ Add show" tab.</div>';return;}
+  sl.innerHTML=upcoming.map(({show,ep})=>{
+    const si=shows.indexOf(show),onDate=sameDay(new Date(ep.aired),testDate);
+    return `<div class="sch-row${onDate?' hi':''}">
+      <span style="font-weight:600;min-width:130px;">${show.name}</span>
+      <span style="flex:2;color:var(--text2);">S${show.season}E${ep.num} — ${ep.title}</span>
+      <span style="color:var(--text2);white-space:nowrap;">${ep.aired}${onDate?' 📍':''}</span>
+      <button class="sml" onclick="sendSingleNow(${si},${ep.num})">Send now</button>
+    </div>`;
+  }).join('');
+}
+
+function setTab(tab,el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['all','new','watched','add','notify'].forEach(v=>{document.getElementById('view-'+v).style.display=v===tab?'block':'none';});
+  if(tab==='notify'){document.getElementById('testDate').value=fmtDate(testDate);updateDateBar();renderNotify();checkHealth();}
+  if(tab==='add')populateShowSelect();
+}
+function setFilter(f){activeFilter=f;render();}
+
+function render() {
+  const total=shows.length,newEps=shows.filter(s=>s.hasNew).length,watched=shows.filter(s=>s.watched).length,services=new Set(shows.map(s=>s.service)).size;
+  document.getElementById('statsRow').innerHTML=`
+    <div class="stat"><div class="stat-l">Shows tracked</div><div class="stat-v">${total}</div></div>
+    <div class="stat"><div class="stat-l">New episodes</div><div class="stat-v" style="${newEps>0?'color:var(--green)':''}">${newEps}</div></div>
+    <div class="stat"><div class="stat-l">Watched</div><div class="stat-v">${watched}</div></div>
+    <div class="stat"><div class="stat-l">Services</div><div class="stat-v">${services}</div></div>`;
+
+  const svcs=['all',...new Set(shows.map(s=>s.service))];
+  document.getElementById('filterRow').innerHTML=svcs.map(s=>`<button class="chip ${activeFilter===s?'on':''}" onclick="setFilter('${s}')">${s==='all'?'All services':s}</button>`).join('');
+  renderList('showsList',shows.filter(s=>activeFilter==='all'||s.service===activeFilter));
+  renderList('newList',shows.filter(s=>s.hasNew));
+  renderList('watchedList',shows.filter(s=>s.watched));
+}
+
+function renderList(id,list) {
+  const el=document.getElementById(id);
+  if(!list.length){const m={showsList:'No shows yet — add one!',newList:'No new episodes.',watchedList:'Nothing watched yet.'};el.innerHTML=`<div class="empty">${m[id]||''}</div>`;return;}
+  el.innerHTML=list.map(s=>{
+    const ri=shows.indexOf(s),svc=SVC[s.service]||{bg:'#F1EFE8',c:'#444441',e:'📺'};
+    const isExp=expandedShows.has(ri),hasEps=s.episodes&&s.episodes.length>0;
+    return `<div class="show-card ${s.hasNew?'has-new':''}">
+      <div class="card-hd">
+        <div class="svc-icon" style="background:${svc.bg}">${svc.e}</div>
+        <div class="show-info">
+          <div class="show-name">${s.name}</div>
+          <div class="show-meta">
+            <span class="bdg" style="background:${svc.bg};color:${svc.c}">${s.service}</span>
+            ${s.season?`<span>Season ${s.season}</span>`:''}
+            ${s.hasNew?`<span class="bdg bdg-green">New episode!</span>`:''}
+            ${s.newEpInfo?`<span>${s.newEpInfo}</span>`:''}
+          </div>
+        </div>
+        <div class="show-acts">
+          <button class="sml" onclick="toggleEp(${ri})">${isExp?'Hide':'Episodes'}</button>
+          <button class="icon-btn ${s.watched?'on':''}" onclick="toggleWatched(${ri})" title="${s.watched?'Unmark':'Mark watched'}">${s.watched?'✓':'○'}</button>
+          <button class="icon-btn" onclick="removeShow(${ri})" style="color:var(--text2)" title="Remove">×</button>
+        </div>
+      </div>
+      ${isExp?`<div class="ep-panel">${hasEps?buildEpTable(s):'<div style="padding:14px 18px;font-size:13px;color:var(--text2);">No episodes loaded. Use the "+ Add show" tab to paste episode data.</div>'}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function buildEpTable(s) {
+  const now=new Date();
+  return `<table><thead><tr><th>#</th><th>Title</th><th>Aired</th><th>Runtime</th></tr></thead><tbody>${
+    s.episodes.map(ep=>{
+      let up=false;try{if(ep.aired&&ep.aired!=='TBA')up=new Date(ep.aired)>now;}catch(e){}
+      return `<tr><td style="color:var(--text2);width:36px">E${ep.num}</td><td class="${up?'dim':''}" style="font-weight:${up?400:600}">${ep.title||'—'}</td><td class="${up?'dim':''}">${ep.aired||'TBA'}</td><td class="${up?'dim':''}">${ep.duration||'TBA'}</td></tr>`;
+    }).join('')
+  }</tbody></table>`;
+}
+
+loadData().then(()=>checkHealth());
+</script>
+</body>
+</html>

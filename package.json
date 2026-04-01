@@ -1,0 +1,18 @@
+{
+  "name": "show-tracker",
+  "version": "1.0.0",
+  "description": "TV show tracker with Twilio notifications",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "node-cron": "^3.0.3",
+    "twilio": "^4.23.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
